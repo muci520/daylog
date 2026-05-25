@@ -101,6 +101,11 @@ class AuthService {
     return await DatabaseService().userDao.getLatest();
   }
 
+  /// Save a user to local DB and return with assigned ID.
+  Future<User> saveUser(User user) async {
+    return await DatabaseService().userDao.upsert(user);
+  }
+
   /// Logout: clear local user data.
   Future<void> logout() async {
     await DatabaseService().userDao.deleteAll();

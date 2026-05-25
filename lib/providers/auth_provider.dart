@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../models/user.dart';
 import '../services/auth_service.dart';
-import '../services/api_service.dart';
 
 /// Manages authentication state — login, logout, auto-restore.
 class AuthProvider extends ChangeNotifier {
@@ -22,36 +21,33 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     final saved = await AuthService().getSavedUser();
-    if (saved != null && saved.accessToken != null) {
+    if (saved != null) {
       _user = saved;
-      ApiService().setToken(saved.accessToken!);
     }
 
     _loading = false;
     notifyListeners();
   }
 
-  /// Initiate WeChat login.
-  Future<bool> login() async {
-    _loggingIn = true;
-    _error = null;
+  /// Login with phone number — fully local, no backend.
+  Future<void> loginWithPhone(String phone) async {
+    _loading = true;
     notifyListeners();
 
-    final user = await AuthService().login();
-    if (user != null) {
-      _user = user;
-      _loggingIn = false;
-      notifyListeners();
-      return true;
-    } else {
-      _error = '微信登录失败，请重试';
-      _loggingIn = false;
-      notifyListeners();
-      return false;
-    }
+    final user = User(
+      wechatOpenId: phone,
+      nickname: phone,
+      avatarUrl: '',
+      lastLoginAt: DateTime.now().toIso8601String(),
+      createdAt: DateTime.now().toIso8601String(),
+    );
+    _user = await AuthService().saveUser(user);
+
+    _loading = false;
+    notifyListeners();
   }
 
-  /// Login as guest (offline mode) — no WeChat required.
+  /// Login as guest (offline mode).
   void loginAsGuest() {
     _user = User(
       wechatOpenId: 'guest_${DateTime.now().millisecondsSinceEpoch}',
@@ -61,7 +57,6 @@ class AuthProvider extends ChangeNotifier {
       createdAt: DateTime.now().toIso8601String(),
     );
     _loading = false;
-    _loggingIn = false;
     notifyListeners();
   }
 

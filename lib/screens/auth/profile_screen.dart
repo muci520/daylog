@@ -46,18 +46,10 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.tag),
-                  title: const Text('微信 OpenID'),
+                  leading: const Icon(Icons.phone_android),
+                  title: const Text('手机号'),
                   subtitle: Text(user?.wechatOpenId ?? '-'),
                 ),
-                if (user?.wechatUnionId != null) ...[
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.fingerprint),
-                    title: const Text('UnionID'),
-                    subtitle: Text(user!.wechatUnionId!),
-                  ),
-                ],
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.calendar_today),
@@ -67,18 +59,6 @@ class ProfileScreen extends StatelessWidget {
                       : '-'),
                 ),
               ],
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Sync card (placeholder for future)
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.cloud_sync),
-              title: const Text('数据同步'),
-              subtitle: const Text('即将推出'),
-              trailing: const Icon(Icons.chevron_right),
-              enabled: false,
             ),
           ),
           const SizedBox(height: 32),

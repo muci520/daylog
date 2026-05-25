@@ -2,135 +2,130 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 
-/// WeChat login screen shown when user is not authenticated.
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _phoneCtrl = TextEditingController();
+  bool _valid = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _phoneCtrl.addListener(() {
+      final valid = _isValidPhone(_phoneCtrl.text.trim());
+      if (valid != _valid) setState(() => _valid = valid);
+    });
+  }
+
+  bool _isValidPhone(String v) => RegExp(r'^1[3-9]\d{9}$').hasMatch(v);
+
+  void _handleLogin() {
+    if (!_valid) return;
+    context.read<AuthProvider>().loginWithPhone(_phoneCtrl.text.trim());
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
     return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // App icon
-              Container(
-                width: 100,
-                height: 100,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(24),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // App icon
+                Container(
+                  width: 100,
+                  height: 100,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Icon(Icons.auto_stories, size: 56, color: theme.colorScheme.primary),
                 ),
-                child: Icon(
-                  Icons.auto_stories,
-                  size: 56,
-                  color: theme.colorScheme.primary,
+                const SizedBox(height: 24),
+                Text(
+                  'Daylog日记',
+                  style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
                 ),
-              ),
-              const SizedBox(height: 24),
+                const SizedBox(height: 8),
+                Text(
+                  '学习 · 习惯 · 生活记录',
+                  style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+                const SizedBox(height: 48),
 
-              // App name
-              Text(
-                'Daylog日记',
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+                // Phone input
+                TextField(
+                  controller: _phoneCtrl,
+                  keyboardType: TextInputType.phone,
+                  maxLength: 11,
+                  style: theme.textTheme.titleLarge,
+                  decoration: InputDecoration(
+                    labelText: '手机号',
+                    hintText: '输入手机号登录',
+                    prefixIcon: const Icon(Icons.phone_android),
+                    counterText: '',
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    filled: true,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '学习 · 习惯 · 生活记录',
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 48),
+                const SizedBox(height: 20),
 
-              // WeChat login button
-              Consumer<AuthProvider>(
-                builder: (context, auth, _) {
-                  return SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: FilledButton.icon(
-                      onPressed: auth.isLoggingIn ? null : () => _handleLogin(context),
-                      icon: auth.isLoggingIn
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.wechat),
-                      label: Text(auth.isLoggingIn ? '登录中...' : '微信一键登录'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF07C160), // WeChat green
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 12),
-
-              // Guest mode button
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: OutlinedButton.icon(
-                  onPressed: () => context.read<AuthProvider>().loginAsGuest(),
-                  icon: const Icon(Icons.person_outline),
-                  label: const Text('跳过登录，离线使用'),
-                  style: OutlinedButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                // Login button
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: FilledButton.icon(
+                    onPressed: _valid ? _handleLogin : null,
+                    icon: const Icon(Icons.login),
+                    label: const Text('登录', style: TextStyle(fontSize: 16)),
+                    style: FilledButton.styleFrom(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
+                const SizedBox(height: 12),
 
-              // Error message
-              Consumer<AuthProvider>(
-                builder: (context, auth, _) {
-                  if (auth.error == null) return const SizedBox.shrink();
-                  return Text(
-                    auth.error!,
-                    style: TextStyle(color: theme.colorScheme.error),
-                  );
-                },
-              ),
-              const SizedBox(height: 24),
-
-              // Disclaimer
-              Text(
-                '登录即表示同意\n使用微信账号信息进行身份认证',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.outline,
+                // Guest mode
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: OutlinedButton.icon(
+                    onPressed: () => context.read<AuthProvider>().loginAsGuest(),
+                    icon: const Icon(Icons.person_outline),
+                    label: const Text('跳过登录，离线使用'),
+                    style: OutlinedButton.styleFrom(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 32),
+
+                Text(
+                  '手机号仅用于本地身份标识\n不会上传至任何服务器',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Future<void> _handleLogin(BuildContext context) async {
-    final success = await context.read<AuthProvider>().login();
-    if (!success && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('登录失败，请确认已安装微信并重试'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
+  @override
+  void dispose() {
+    _phoneCtrl.dispose();
+    super.dispose();
   }
 }
