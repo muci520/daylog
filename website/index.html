@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Daylog日记 - 学习&日常记录 App。集日记、学习追踪、习惯打卡、饮食管理、番茄计时于一体的全能生活记录工具。">
+  <meta name="keywords" content="日记App,学习记录,习惯打卡,番茄钟,饮食管理,时间管理,个人成长">
+  <meta property="og:title" content="Daylog日记 - 学习&日常记录">
+  <meta property="og:description" content="集日记、学习追踪、习惯打卡、饮食管理、番茄计时于一体的全能生活记录工具。">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <title>Daylog日记 - 学习&日常记录 App</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%234CAF50'/><text x='32' y='44' text-anchor='middle' font-size='36'>📖</text></svg>">
+  <style>
+    /* ===== Reset & Base ===== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      color: #1a1a2e;
+      background: #fafafa;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+
+    /* ===== Colors ===== */
+    :root {
+      --green: #4CAF50;
+      --green-dark: #388E3C;
+      --green-light: #C8E6C9;
+      --bg: #fafafa;
+      --card: #ffffff;
+      --text: #1a1a2e;
+      --text-secondary: #5f6368;
+      --border: #e8eaed;
+    }
+
+    /* ===== Header ===== */
+    .header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: box-shadow 0.3s;
+    }
+    .header.scrolled { box-shadow: 0 1px 8px rgba(0,0,0,0.06); }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 24px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 22px; font-weight: 700;
+    }
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: var(--green); border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; color: #fff;
+    }
+    .nav { display: flex; gap: 32px; align-items: center; }
+    .nav a {
+      font-size: 15px; color: var(--text-secondary);
+      transition: color 0.2s;
+    }
+    .nav a:hover { color: var(--green); }
+    .nav .btn-download {
+      background: var(--green); color: #fff;
+      padding: 10px 24px; border-radius: 24px;
+      font-weight: 600; transition: background 0.2s, transform 0.2s;
+    }
+    .nav .btn-download:hover { background: var(--green-dark); transform: translateY(-1px); }
+
+    /* ===== Hero ===== */
+    .hero {
+      padding: 140px 24px 80px;
+      text-align: center;
+      max-width: 800px; margin: 0 auto;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: var(--green-light); color: var(--green-dark);
+      padding: 6px 18px; border-radius: 20px;
+      font-size: 14px; font-weight: 600; margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: 52px; font-weight: 800; line-height: 1.2;
+      letter-spacing: -1px; margin-bottom: 20px;
+    }
+    .hero h1 span { color: var(--green); }
+    .hero p {
+      font-size: 20px; color: var(--text-secondary);
+      max-width: 560px; margin: 0 auto 40px;
+    }
+    .hero-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 32px; border-radius: 28px;
+      font-size: 16px; font-weight: 600; cursor: pointer;
+      border: none; transition: all 0.25s;
+    }
+    .btn-primary {
+      background: var(--green); color: #fff;
+      box-shadow: 0 4px 20px rgba(76,175,80,0.3);
+    }
+    .btn-primary:hover { background: var(--green-dark); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(76,175,80,0.35); }
+    .btn-outline {
+      background: var(--card); color: var(--text);
+      border: 2px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--green); color: var(--green); }
+
+    /* ===== Screenshot Mockup ===== */
+    .mockup-section {
+      max-width: 900px; margin: 0 auto 80px; padding: 0 24px;
+    }
+    .mockup {
+      background: linear-gradient(135deg, #E8F5E9 0%, #FFF3E0 50%, #E3F2FD 100%);
+      border-radius: 32px; padding: 40px 20px 0;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    .mockup-grid {
+      display: flex; gap: 16px; justify-content: center;
+      overflow-x: auto; padding-bottom: 20px;
+    }
+    .mockup-card {
+      min-width: 200px; background: #fff;
+      border-radius: 20px; padding: 24px 20px;
+      text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+      flex-shrink: 0;
+    }
+    .mockup-card .icon {
+      font-size: 40px; margin-bottom: 12px;
+    }
+    .mockup-card h4 { font-size: 15px; margin-bottom: 4px; }
+    .mockup-card p { font-size: 13px; color: var(--text-secondary); }
+
+    /* ===== Features ===== */
+    .features {
+      max-width: 1080px; margin: 0 auto; padding: 80px 24px;
+    }
+    .section-title {
+      text-align: center; margin-bottom: 56px;
+    }
+    .section-title h2 {
+      font-size: 36px; font-weight: 800; margin-bottom: 12px;
+    }
+    .section-title p { font-size: 18px; color: var(--text-secondary); }
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+    .feature-card {
+      background: var(--card); border-radius: 20px;
+      padding: 32px; border: 1px solid var(--border);
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.06); }
+    .feature-card .f-icon {
+      width: 56px; height: 56px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; margin-bottom: 20px;
+    }
+    .feature-card h3 { font-size: 20px; margin-bottom: 8px; }
+    .feature-card p { font-size: 15px; color: var(--text-secondary); line-height: 1.7; }
+
+    /* ===== Stats ===== */
+    .stats {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      padding: 80px 24px; color: #fff; text-align: center;
+    }
+    .stats-grid {
+      max-width: 800px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 40px;
+    }
+    .stat-item h3 { font-size: 42px; font-weight: 800; color: var(--green); }
+    .stat-item p { font-size: 15px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+
+    /* ===== Download ===== */
+    .download {
+      max-width: 700px; margin: 0 auto; padding: 80px 24px; text-align: center;
+    }
+    .download-card {
+      background: var(--card); border-radius: 24px;
+      padding: 48px 32px; border: 1px solid var(--border);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.04);
+    }
+    .download-card h2 { font-size: 28px; margin-bottom: 12px; }
+    .download-card p { color: var(--text-secondary); margin-bottom: 28px; }
+    .download-card .version { font-size: 13px; color: var(--text-secondary); margin-top: 12px; }
+
+    /* ===== FAQ ===== */
+    .faq {
+      max-width: 760px; margin: 0 auto; padding: 0 24px 80px;
+    }
+    .faq-item {
+      background: var(--card); border-radius: 16px;
+      padding: 24px 28px; margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    .faq-item h4 { font-size: 17px; margin-bottom: 6px; }
+    .faq-item p { font-size: 14px; color: var(--text-secondary); }
+
+    /* ===== Footer ===== */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 24px; text-align: center;
+      font-size: 14px; color: var(--text-secondary);
+    }
+
+    /* ===== Mobile Nav ===== */
+    .menu-btn { display: none; background: none; border: none; font-size: 24px; cursor: pointer; padding: 4px; }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 36px; }
+      .hero p { font-size: 17px; }
+      .section-title h2 { font-size: 28px; }
+      .nav { display: none; }
+      .nav.open {
+        display: flex; flex-direction: column;
+        position: absolute; top: 72px; left: 16px; right: 16px;
+        background: #fff; border-radius: 16px;
+        padding: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+        gap: 16px;
+      }
+      .menu-btn { display: block; }
+      .mockup-grid { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="header" id="header">
+  <div class="header-inner">
+    <a href="#" class="logo">
+      <div class="logo-icon">📖</div>
+      Daylog日记
+    </a>
+    <button class="menu-btn" id="menuBtn" aria-label="菜单">☰</button>
+    <nav class="nav" id="nav">
+      <a href="#features">功能</a>
+      <a href="#download">下载</a>
+      <a href="#faq">常见问题</a>
+      <a href="#download" class="btn-download">下载 APK</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-badge">v1.0.0 — Android 版已发布</div>
+  <h1>记录每一天的<span>成长</span></h1>
+  <p>Daylog日记 — 集日记写作、学习追踪、习惯打卡、饮食管理、番茄计时于一体的全能生活记录工具。</p>
+  <div class="hero-buttons">
+    <a href="#download" class="btn btn-primary">⬇ 下载 APK</a>
+    <a href="#features" class="btn btn-outline">了解更多 →</a>
+  </div>
+</section>
+
+<section class="mockup-section">
+  <div class="mockup">
+    <div class="mockup-grid">
+      <div class="mockup-card">
+        <div class="icon">🤖</div>
+        <h4>AI 每日分析</h4>
+        <p>智能评分 & 建议</p>
+      </div>
+      <div class="mockup-card">
+        <div class="icon">📔</div>
+        <h4>日记本</h4>
+        <p>图文混排 & 心情标记</p>
+      </div>
+      <div class="mockup-card">
+        <div class="icon">📚</div>
+        <h4>学习追踪</h4>
+        <p>时长统计 & 热力图</p>
+      </div>
+      <div class="mockup-card">
+        <div class="icon">🔥</div>
+        <h4>习惯打卡</h4>
+        <p>连续天数 & 日历视图</p>
+      </div>
+      <div class="mockup-card">
+        <div class="icon">🍱</div>
+        <h4>饮食管理</h4>
+        <p>三餐记录 & 热量统计</p>
+      </div>
+      <div class="mockup-card">
+        <div class="icon">🍅</div>
+        <h4>番茄计时</h4>
+        <p>专注时长 & 番茄统计</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="section-title">
+    <h2>让你更了解自己</h2>
+    <p>六大核心模块，覆盖每天生活的方方面面</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="f-icon" style="background:#E8F5E9;">🤖</div>
+      <h3>AI 智能分析</h3>
+      <p>根据每日学习、习惯、饮食数据，自动生成综合评分和改进建议，告别盲目忙碌。</p>
+    </div>
+    <div class="feature-card">
+      <div class="f-icon" style="background:#FFF3E0;">📔</div>
+      <h3>图文日记</h3>
+      <p>支持拍照插图、心情标记、全文搜索。每一篇日记都有时间戳，你的人生故事由你书写。</p>
+    </div>
+    <div class="feature-card">
+      <div class="f-icon" style="background:#E3F2FD;">📚</div>
+      <h3>学习追踪</h3>
+      <p>按科目记录学习时长，周/月维度统计图表，年度月度热力图，目标完成率一目了然。</p>
+    </div>
+    <div class="feature-card">
+      <div class="f-icon" style="background:#FCE4EC;">🔥</div>
+      <h3>习惯打卡</h3>
+      <p>自定义习惯图标和颜色，连续天数统计，月度打卡日历。21 天养成一个好习惯。</p>
+    </div>
+    <div class="feature-card">
+      <div class="f-icon" style="background:#F3E5F5;">🍱</div>
+      <h3>饮食管理</h3>
+      <p>早餐、午餐、晚餐、加餐分餐记录，拍照+热量估算，直观掌握每日营养摄入。</p>
+    </div>
+    <div class="feature-card">
+      <div class="f-icon" style="background:#E0F2F1;">🍅</div>
+      <h3>番茄计时器</h3>
+      <p>可自定义时长的专注计时器，支持暂停/继续，自动统计每日番茄数量，让专注成为习惯。</p>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stats-grid">
+    <div class="stat-item"><h3>6</h3><p>核心功能模块</p></div>
+    <div class="stat-item"><h3>离线</h3><p>无需网络可用</p></div>
+    <div class="stat-item"><h3>免费</h3><p>永久免费使用</p></div>
+    <div class="stat-item"><h3>纯净</h3><p>无广告无打扰</p></div>
+  </div>
+</section>
+
+<section class="download" id="download">
+  <div class="download-card">
+    <h2>⬇ 下载 Daylog日记</h2>
+    <p>适用于 Android 设备，点击下方按钮下载 APK 安装包</p>
+    <a href="Daylog日记.apk" class="btn btn-primary" download>📱 下载 Android APK</a>
+    <p class="version">版本 1.0.0 · 大小约 52MB · 支持 Android 7.0+</p>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="section-title">
+    <h2>常见问题</h2>
+  </div>
+  <div class="faq-item">
+    <h4>Daylog日记 收费吗？</h4>
+    <p>完全免费，永久无广告。所有功能无限制使用。</p>
+  </div>
+  <div class="faq-item">
+    <h4>数据存储在哪里？</h4>
+    <p>所有数据完全存储在手机本地，不需要网络连接。无需注册账号即可使用。</p>
+  </div>
+  <div class="faq-item">
+    <h4>支持数据备份吗？</h4>
+    <p>支持导出为 JSON 文件备份到手机或分享到其他应用，也可以从备份文件恢复数据。</p>
+  </div>
+  <div class="faq-item">
+    <h4>iOS 版本什么时候发布？</h4>
+    <p>iOS 版本正在适配中，敬请期待。目前可使用 Android 版本体验全部功能。</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>&copy; 2026 Daylog日记. All Rights Reserved. | 学习 · 习惯 · 生活记录</p>
+</footer>
+
+<script>
+  // Sticky header shadow
+  window.addEventListener('scroll', () => {
+    document.getElementById('header').classList.toggle('scrolled', window.scrollY > 10);
+  });
+  // Mobile menu toggle
+  document.getElementById('menuBtn').addEventListener('click', () => {
+    document.getElementById('nav').classList.toggle('open');
+  });
+  // Close mobile menu on link click
+  document.querySelectorAll('#nav a').forEach(link => {
+    link.addEventListener('click', () => {
+      document.getElementById('nav').classList.remove('open');
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/86189/Desktop/**)",
+      "Read(//d/86189/**)",
+      "Read(//c/Users/86189//**)"
+    ]
+  }
+}

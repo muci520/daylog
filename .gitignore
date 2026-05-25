@@ -1,0 +1,30 @@
+# Flutter
+.dart_tool/
+.packages
+build/
+*.iml
+.idea/
+.vscode/
+*.lock
+*.log
+
+# Android
+android/.gradle
+android/app/build/
+android/build/
+android/local.properties
+*.jks
+*.keystore
+
+# iOS
+ios/Pods
+ios/.symlinks
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+
+# Website
+website/Daylog日记.apk
+
+# OS
+.DS_Store
+Thumbs.db
