@@ -60,6 +60,22 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Update user avatar (local file path).
+  Future<void> updateAvatar(String path) async {
+    if (_user == null) return;
+    final updated = _user!.copyWith(avatarUrl: path);
+    _user = await AuthService().saveUser(updated);
+    notifyListeners();
+  }
+
+  /// Update user nickname.
+  Future<void> updateNickname(String name) async {
+    if (_user == null) return;
+    final updated = _user!.copyWith(nickname: name);
+    _user = await AuthService().saveUser(updated);
+    notifyListeners();
+  }
+
   /// Logout.
   Future<void> logout() async {
     await AuthService().logout();

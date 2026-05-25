@@ -61,16 +61,18 @@ class _DailyReviewScreenState extends State<DailyReviewScreen> {
         actions: [
           IconButton(
             icon: Consumer<AuthProvider>(
-              builder: (_, auth, __) => CircleAvatar(
-                radius: 14,
-                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                backgroundImage: (auth.user?.avatarUrl.isNotEmpty ?? false)
-                    ? NetworkImage(auth.user!.avatarUrl)
-                    : null,
-                child: (auth.user?.avatarUrl.isEmpty ?? true)
-                    ? Icon(Icons.person, size: 18, color: Theme.of(context).colorScheme.primary)
-                    : null,
-              ),
+              builder: (_, auth, __) {
+                final avatarPath = auth.user?.avatarUrl;
+                final hasAvatar = avatarPath != null && avatarPath.isNotEmpty && File(avatarPath).existsSync();
+                return CircleAvatar(
+                  radius: 14,
+                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                  backgroundImage: hasAvatar ? FileImage(File(avatarPath!)) : null,
+                  child: !hasAvatar
+                      ? Icon(Icons.person, size: 18, color: Theme.of(context).colorScheme.primary)
+                      : null,
+                );
+              },
             ),
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfileScreen())),
           ),
