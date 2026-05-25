@@ -22,8 +22,8 @@ ios/.symlinks
 ios/Flutter/Flutter.framework
 ios/Flutter/Flutter.podspec
 
-# Website
-website/Daylog日记.apk
+# Build outputs
+build/app/outputs/
 
 # OS
 .DS_Store
